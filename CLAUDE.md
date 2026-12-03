@@ -39,7 +39,7 @@
 1. `log/posted.md`(게시 기록)와 `log/topic-queue.md`(주제 후보)를 읽는다. 같은 주제를 14일 안에 다시 올리지 않는다
 2. 주제 선정 기준: 마감 임박 > 새로 시작한 신청 > 새 제도·바뀐 제도 > 시즌 소재(아래 7번). 공식 출처로 확인되는 것만
 3. `cards/drafts/`에 준비된 초안이 있으면 먼저 쓰되, 숫자와 마감을 오늘 다시 확인하고 기준일을 오늘로 바꾼다
-4. `cards/YYYY-MM-DD_주제/`에 1.html, 2.html … 작성 → `tools/render.py`로 JPEG 렌더 → `caption.txt`, `sources.md`(출처 URL + 확인 날짜) 저장
+4. `cards/YYYY-MM-DD_slug/`(폴더 이름은 영문 소문자·숫자·하이픈만, 예: `2026-12-04_small-biz-voucher`. 이미지 주소에 한글이 들어가지 않게)에 1.html, 2.html … 작성 → `tools/render.py`로 JPEG 렌더 → `caption.txt`, `sources.md`(출처 URL + 확인 날짜) 저장
 5. 커밋·푸시 후 `https://raw.githubusercontent.com/gys319/thm-cards/main/<경로>`가 200으로 열리는지 확인
 6. 19:00 KST가 되면 Windsor.ai `create_carousel_post`(인스타 계정 위 id)로 게시
 7. `log/posted.md`에 날짜·주제·media id·출처를 추가하고, `log/topic-queue.md`를 갱신(쓴 주제 제거, 새 후보 추가)한 뒤 커밋·푸시
