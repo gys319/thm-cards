@@ -1,3 +1,5 @@
 node_modules/
 _tmp.html
 package-lock.json
+_reel.html
+_frame*.png
