@@ -1,5 +1,6 @@
 """카드 JPEG들로 인스타 릴스(1080x1920 MP4)를 만든다.
-사용: python3 tools/make_reel.py "<위 문구>" out.mp4 card1.jpg card2.jpg ...
+사용: python3 tools/make_reel.py [--bgm bright|upbeat|calm] "<위 문구>" out.mp4 card1.jpg card2.jpg ...
+- --bgm: assets/bgm/의 직접 만든 BGM(저작권 문제 없음). 마감 7일 이내 upbeat, 세금·주의사항 calm, 그 외 bright. 생략하면 무음
 - 위 문구: 화면 위쪽에 고정되는 한 줄 훅(검색 키워드 포함, 18자 안팎)
 - 장당 4.5초, 0.5초 크로스페이드, 무음 오디오 트랙 포함
 """
@@ -11,7 +12,9 @@ css=''
 for pkg,files in [('black-han-sans',['index.css']),('noto-sans-kr',['500.css','700.css'])]:
     for f in files:
         css+=(fs/pkg/f).read_text().replace('url(./files/',f'url(file://{fs/pkg}/files/')
-hook,out,cards=sys.argv[1],sys.argv[2],sys.argv[3:]
+args=sys.argv[1:]; bgm=None
+if args[0]=='--bgm': bgm=T.parent/'assets/bgm'/f'{args[1]}.m4a'; args=args[2:]
+hook,out,cards=args[0],args[1],args[2:]
 def page(img):
     b64=base64.b64encode(pathlib.Path(img).read_bytes()).decode()
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}
@@ -35,13 +38,15 @@ fr=asyncio.run(frames())
 D,X=4.5,0.5
 cmd=['ffmpeg','-y']
 for f in fr: cmd+=['-loop','1','-t',str(D),'-i',f]
-cmd+=['-f','lavfi','-t',str(D*len(fr)-X*(len(fr)-1)),'-i','anullsrc=r=44100:cl=stereo']
+L=D*len(fr)-X*(len(fr)-1)
+if bgm: cmd+=['-stream_loop','-1','-i',str(bgm)]
+else: cmd+=['-f','lavfi','-t',str(L),'-i','anullsrc=r=44100:cl=stereo']
 flt=''; last='[0:v]'
 for i in range(1,len(fr)):
     off=D*i-X*i
     flt+=f'{last}[{i}:v]xfade=transition=fade:duration={X}:offset={off}[v{i}];'; last=f'[v{i}]'
-flt+=f'{last}format=yuv420p,fps=30[vout]'
-cmd+=['-filter_complex',flt,'-map','[vout]','-map',f'{len(fr)}:a','-c:v','libx264','-preset','veryfast','-crf','20','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart',out]
+flt+=f'{last}format=yuv420p,fps=30[vout];[{len(fr)}:a]atrim=0:{L},asetpts=N/SR/TB,volume=0.8,afade=t=out:st={L-1.2}:d=1.2[aout]'
+cmd+=['-filter_complex',flt,'-map','[vout]','-map','[aout]','-c:v','libx264','-preset','veryfast','-crf','20','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart',out]
 subprocess.run(cmd,check=True,capture_output=True)
 for f in fr: pathlib.Path(f).unlink()
 print(out)
